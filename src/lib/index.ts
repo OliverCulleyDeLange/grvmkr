@@ -55,6 +55,8 @@ export * from './domain/use_case/grid/sync';
 
 export * from './domain/audio/audio_player';
 export * from './domain/audio/audio_manager';
+export * from './domain/audio/sample_trimmer';
+export * from './domain/audio/wav_recorder';
 
 export * from './domain/model/default_instruments';
 export * from './domain/model/default_grid';

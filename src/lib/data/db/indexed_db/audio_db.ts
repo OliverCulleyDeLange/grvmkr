@@ -27,7 +27,7 @@ export class AudioDb {
 				const transaction = db.transaction(SAMPLE_STORE, 'readwrite');
 				const store = transaction.objectStore(SAMPLE_STORE);
 
-				const request = store.put({ name: filename, data: reader.result });
+				const request = store.put({ name: filename, data: reader.result, type: blob.type });
 				request.onsuccess = () => resolve(filename);
 				request.onerror = () => reject(`Failed to store audio file ${filename}`);
 			};
@@ -39,15 +39,20 @@ export class AudioDb {
 	// Returns the blob URL of the audio file from the DB
 	// Rejects promise if nothing found
 	async loadAudioFileUrl(fileName: string): Promise<string> {
+		const blob = await this.loadAudioBlob(fileName);
+		return URL.createObjectURL(blob);
+	}
+
+	// Returns the stored audio as a Blob. Older entries did not preserve their MIME type,
+	// so keep the generic audio fallback for backwards compatibility.
+	async loadAudioBlob(fileName: string): Promise<Blob> {
 		return this.onDb((db, resolve, reject) => {
 			const transaction = db.transaction(SAMPLE_STORE, 'readonly');
 			const store = transaction.objectStore(SAMPLE_STORE);
 			const request = store.get(fileName);
 			request.onsuccess = () => {
 				if (request.result) {
-					const blob = new Blob([request.result.data], { type: 'audio/*' });
-					const url = URL.createObjectURL(blob);
-					resolve(url);
+					resolve(new Blob([request.result.data], { type: request.result.type || 'audio/*' }));
 				} else {
 					reject('loadAudio: onsuccess but no result');
 				}

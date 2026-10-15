@@ -266,7 +266,7 @@ export class AppStateStore {
 				);
 				break;
 			case InstrumentEvent.ChangeSample:
-				this.instrumentStore.onChangeSample(event.file, event.instrumentId, event.hitId);
+				await this.instrumentStore.onChangeSample(event.file, event.instrumentId, event.hitId);
 				await syncInstruments(
 					this.fileStore,
 					this.gridStore,

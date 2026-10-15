@@ -15,5 +15,7 @@ export type HitTypeUi = {
 	id: HitId;
 	key: string;
 	description: string;
+	// The complete IndexedDB key. Keep this separate from the shortened name shown in the UI.
+	audioFileKey: string;
 	audioFileName: string;
 };
