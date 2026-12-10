@@ -18,6 +18,7 @@ export type HitDto = {
 	key: HitKey;
 	description: string;
 	audioFileName: string;
+	volumeMultiplier?: number;
 	trimStartSeconds?: number;
 	trimEndSeconds?: number;
 };

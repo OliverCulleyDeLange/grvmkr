@@ -18,6 +18,7 @@ export type HitTypeUi = {
 	// The complete IndexedDB key. Keep this separate from the shortened name shown in the UI.
 	audioFileKey: string;
 	audioFileName: string;
+	volumeMultiplier: number;
 	trimStartSeconds?: number;
 	trimEndSeconds?: number;
 };

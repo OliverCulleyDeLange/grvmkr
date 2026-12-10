@@ -46,7 +46,7 @@ export class AudioManager {
 			const player = new AudioPlayer(fileUrl, hit.trimStartSeconds, hit.trimEndSeconds);
 			await player.loadAudio(this.audioContext!);
 			const pending = this.pendingVolumes.get(hit.id);
-			player.setVolume(pending ?? volume);
+			player.setVolume(pending ?? effectiveHitVolume(hit, volume));
 			this.pendingVolumes.delete(hit.id);
 			this.hits.set(hit.id, player);
 		} catch (e: unknown) {
@@ -77,12 +77,13 @@ export class AudioManager {
 	}
 
 	setVolume(hit: HitTypeWithId, volume: number) {
+		const effectiveVolume = effectiveHitVolume(hit, volume);
 		const player = this.hits.get(hit.id);
 		if (player) {
-			player.setVolume(volume);
+			player.setVolume(effectiveVolume);
 		} else {
 			// Player not loaded yet — remember the volume so initialiseHit applies it later.
-			this.pendingVolumes.set(hit.id, volume);
+			this.pendingVolumes.set(hit.id, effectiveVolume);
 		}
 	}
 
@@ -105,4 +106,14 @@ export class AudioManager {
 			this.audioContext = new AudioCtx();
 		}
 	}
+}
+
+export function effectiveHitVolume(hit: HitTypeWithId, instrumentVolume: number): number {
+	const multiplier = hit.volumeMultiplier;
+	return (
+		instrumentVolume *
+		(typeof multiplier === 'number' && Number.isFinite(multiplier) && multiplier >= 0
+			? multiplier
+			: 1)
+	);
 }

@@ -70,7 +70,7 @@ export class ErrorStore {
 	private handleLoadedNonGrooveFile(event: LoadedNonGrooveFile) {
 		const error: AppError = {
 			id: crypto.randomUUID(),
-			message: `"${event.fileName}" doesn't look like a groove file. GrvMkr expects a .grv file (or .zip / .json export).`,
+			message: `"${event.fileName}" doesn't look like a groove file. GrvMkr expects a .grv file, Mango Drum .grid file, or .zip / .json export.`,
 			contact: {
 				email: SUPPORT_EMAIL,
 				subject: `GrvMkr: unrecognised file "${event.fileName}"`,

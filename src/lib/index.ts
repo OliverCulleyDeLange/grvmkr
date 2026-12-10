@@ -24,6 +24,7 @@ export * from './data/types/serialisation/savefile_v6';
 export * from './data/types/grid_data';
 export * from './data/types/instrument_data';
 export * from './data/types/file_data';
+export * from './data/mangodrum/mango_drum_parser';
 
 // DOMAIN
 export * from './domain/event';

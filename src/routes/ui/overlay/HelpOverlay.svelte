@@ -52,6 +52,7 @@
 			tips: [
 				'Add, rename, reorder, or delete instruments.',
 				'Each sound has its own key, description, and sample.',
+				'Each sound also has its own volume, multiplied by the instrument volume.',
 				'Use Add Hit for another sound. Use the sample button to upload audio.',
 				'Use Play beside a sound to preview it.',
 				'Mute silences an instrument. Solo isolates it. Volume sets its level.'
@@ -64,6 +65,7 @@
 				'Use My Grooves to switch grooves. Use New to start one.',
 				'You cannot delete the open groove from My Grooves.',
 				'Save to File exports a groove and its samples. Load File imports one as a new copy.',
+				'Load File also imports Mango Drum .grid compositions, matching familiar sounds where possible.',
 				'Print / Save PDF creates a print-friendly version.',
 				'Export files for backups or sharing between devices.',
 				'GrvMkr supports light and dark themes and works offline after loading once.',

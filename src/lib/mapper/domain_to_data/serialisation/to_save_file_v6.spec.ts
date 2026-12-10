@@ -19,6 +19,7 @@ describe('serialiseToSaveFileV6', () => {
 						key: 'X',
 						description: 'Hit',
 						audioFileName: 'recording.wav',
+						volumeMultiplier: 0.5,
 						trimStartSeconds: 0.125,
 						trimEndSeconds: 0.875
 					}
@@ -29,6 +30,7 @@ describe('serialiseToSaveFileV6', () => {
 		const saved = serialiseToSaveFileV6('groove', [], [instrument]);
 		expect(saved.version).toBe(6);
 		expect(saved.instruments[0].hits[0]).toMatchObject({
+			volume_multiplier: 0.5,
 			trim_start_seconds: 0.125,
 			trim_end_seconds: 0.875
 		});
@@ -36,6 +38,7 @@ describe('serialiseToSaveFileV6', () => {
 		const loaded = parseSaveFile(JSON.stringify(saved));
 		expect(loaded.instruments.get('instrument-1')?.hitTypes.get('hit-1')).toMatchObject({
 			audioFileName: 'recording.wav',
+			volumeMultiplier: 0.5,
 			trimStartSeconds: 0.125,
 			trimEndSeconds: 0.875
 		});

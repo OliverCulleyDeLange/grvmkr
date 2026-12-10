@@ -25,6 +25,7 @@ export function serialiseToSaveFileV6(
 				key: hit.key,
 				description: hit.description ?? '',
 				audio_file_name: hit.audioFileName,
+				volume_multiplier: hit.volumeMultiplier,
 				trim_start_seconds: hit.trimStartSeconds,
 				trim_end_seconds: hit.trimEndSeconds
 			})

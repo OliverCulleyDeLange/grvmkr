@@ -2,6 +2,7 @@ import type { SavedGridV5, SaveFile } from '$lib';
 
 // Changes since V5:
 // - Sample trims are stored as non-destructive playback offsets.
+// - Each hit can store an optional volume multiplier.
 export type SaveFileV6 = SaveFile & {
 	type: 'savefile';
 	version: 6;
@@ -27,6 +28,7 @@ export type SavedHitV2 = {
 	key: string;
 	description: string;
 	audio_file_name: string;
+	volume_multiplier?: number;
 	trim_start_seconds?: number;
 	trim_end_seconds?: number;
 };

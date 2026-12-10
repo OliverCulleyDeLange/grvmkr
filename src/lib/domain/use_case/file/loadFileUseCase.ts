@@ -10,6 +10,7 @@ import {
 	mapSavedInstrumentsV3ToInstrumentWithIds,
 	mapSavedInstrumentsV4ToInstrumentWithIds,
 	mapSavedInstrumentsV5ToInstrumentWithIds,
+	parseMangoDrumFile,
 	ProblemEvent,
 	type FileRepositoryI,
 	type Grid,
@@ -38,7 +39,15 @@ export async function loadFileUseCase(
 	gridRepository: GridRepositoryI,
 	player: PlaybackControllerI
 ) {
-	if (!(file.name.endsWith('.grv') || file.name.endsWith('.zip') || file.name.endsWith('.json'))) {
+	const lowerCaseName = file.name.toLowerCase();
+	if (
+		!(
+			lowerCaseName.endsWith('.grv') ||
+			lowerCaseName.endsWith('.zip') ||
+			lowerCaseName.endsWith('.json') ||
+			lowerCaseName.endsWith('.grid')
+		)
+	) {
 		onEvent({ event: ProblemEvent.LoadedNonGrooveFile, fileName: file.name });
 		return;
 	}
@@ -46,10 +55,15 @@ export async function loadFileUseCase(
 	const audioDb = new AudioDb();
 	player.stop();
 
-	const isGrvMkrFile = file.name.endsWith('.grv') || file.name.endsWith('.zip');
+	const isGrvMkrFile = lowerCaseName.endsWith('.grv') || lowerCaseName.endsWith('.zip');
+	const isMangoDrumFile = lowerCaseName.endsWith('.grid');
 	let grvMkrFile: GrvMkrFile;
 	try {
-		grvMkrFile = isGrvMkrFile ? await loadFromZip(file, audioDb) : await loadFromJsonFile(file);
+		grvMkrFile = isMangoDrumFile
+			? await parseMangoDrumFile(await file.arrayBuffer(), file.name)
+			: isGrvMkrFile
+				? await loadFromZip(file, audioDb)
+				: await loadFromJsonFile(file);
 	} catch (e) {
 		onEvent({
 			event: ProblemEvent.LoadedInvalidGrooveFile,

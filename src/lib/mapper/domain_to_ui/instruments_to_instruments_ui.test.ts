@@ -18,7 +18,8 @@ describe('mapInstrumentsUi', () => {
 						id: 'hit-1',
 						key: 'X',
 						description: 'Hit',
-						audioFileName: storedKey
+						audioFileName: storedKey,
+						volumeMultiplier: 0.5
 					}
 				]
 			])
@@ -28,5 +29,6 @@ describe('mapInstrumentsUi', () => {
 
 		expect(hit.audioFileKey).toBe(storedKey);
 		expect(hit.audioFileName).toBe('recording.wav');
+		expect(hit.volumeMultiplier).toBe(0.5);
 	});
 });

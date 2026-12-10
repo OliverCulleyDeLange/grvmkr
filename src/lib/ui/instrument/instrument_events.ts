@@ -10,6 +10,7 @@ export type InstrumentEvents =
 	| AddHit
 	| ChangeSample
 	| ChangeSampleTrim
+	| ChangeHitVolume
 	| ChangeHitKey
 	| ChangeHitDescription
 	| RemoveHit
@@ -26,6 +27,7 @@ export enum InstrumentEvent {
 	ChangeHitDescription = 'ChangeHitDescription',
 	ChangeSample = 'ChangeSample',
 	ChangeSampleTrim = 'ChangeSampleTrim',
+	ChangeHitVolume = 'ChangeHitVolume',
 	RemoveHit = 'RemoveHit',
 	PlayHit = 'PlayHit'
 }
@@ -69,6 +71,13 @@ export type ChangeSampleTrim = {
 	hitId: HitId;
 	startSeconds: number;
 	endSeconds: number;
+};
+
+export type ChangeHitVolume = {
+	event: InstrumentEvent.ChangeHitVolume;
+	instrumentId: InstrumentId;
+	hitId: HitId;
+	volumeMultiplier: number;
 };
 
 export type ChangeHitKey = {

@@ -278,6 +278,30 @@
 							type="text"
 							class="input input-xs input-bordered w-24"
 						/>
+						<label class="flex items-center gap-1 whitespace-nowrap">
+							Volume
+							<input
+								aria-label={`Sample volume for ${hitUi.description || instrumentUi.name}`}
+								type="range"
+								min="0"
+								max="100"
+								step="1"
+								value={Math.round(hitUi.volumeMultiplier * 100)}
+								oninput={(e: Event) => {
+									const target = e.target as HTMLInputElement | null;
+									if (target) {
+										onEvent({
+											event: InstrumentEvent.ChangeHitVolume,
+											instrumentId: instrumentUi.id,
+											hitId: hitUi.id,
+											volumeMultiplier: Number(target.value) / 100
+										});
+									}
+								}}
+								class="range range-xs w-20"
+							/>
+							<span class="w-9 text-right">{Math.round(hitUi.volumeMultiplier * 100)}%</span>
+						</label>
 
 						<!-- Delete Button -->
 						<button

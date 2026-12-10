@@ -138,6 +138,20 @@ export class InstrumentStore implements InstrumentRepositoryI {
 		});
 	}
 
+	onChangeHitVolume(
+		value: number,
+		instrumentId: InstrumentId,
+		hitId: HitId,
+		instrumentVolume: number
+	) {
+		const volumeMultiplier = Math.max(0, Math.min(1, value));
+		this.updateInstrumentHit(instrumentId, hitId, (hit) => {
+			hit.volumeMultiplier = volumeMultiplier;
+		});
+		const hit = this.instruments.get(instrumentId)?.hitTypes.get(hitId);
+		if (hit) this.audioManager.setVolume(hit, instrumentVolume);
+	}
+
 	async onChangeSample(file: File, instrumentId: InstrumentId, hitId: HitId) {
 		const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 		const uniqueFilename = `${hitId}--grvmkr--${crypto.randomUUID()}--grvmkr--${safeName}`;

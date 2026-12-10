@@ -39,6 +39,13 @@ export const defaultInstruments: Array<InstrumentConfig> = [
 		name: 'Repinique',
 		hitTypes: [
 			{ ...defaultHitType, key: 'X', description: 'Hit', audioFileName: 'repinique_hit.mp3' },
+			{
+				...defaultHitType,
+				key: 'x',
+				description: 'Ghost',
+				audioFileName: 'repinique_hit.mp3',
+				volumeMultiplier: 0.5
+			},
 			{ ...defaultHitType, key: 'Xx', description: 'Hit', audioFileName: 'repinique_hit_roll.mp3' },
 			{ ...defaultHitType, key: 'r', description: 'Rim', audioFileName: 'repinique_rim.mp3' },
 			{
@@ -77,6 +84,12 @@ export const defaultInstruments: Array<InstrumentConfig> = [
 		hitTypes: [
 			{ ...defaultHitType, key: 'H', description: 'High', audioFileName: 'agogo_bell_high.mp3' },
 			{ ...defaultHitType, key: 'L', description: 'Low', audioFileName: 'agogo_bell_low.mp3' }
+		]
+	},
+	{
+		name: 'Cowbell',
+		hitTypes: [
+			{ ...defaultHitType, key: 'B', description: 'Bell', audioFileName: 'cowbell.mp3' }
 		]
 	},
 	{

@@ -17,7 +17,8 @@ const ui: InstrumentsUi = {
 					key: 'X',
 					description: 'Main hit',
 					audioFileKey: '',
-					audioFileName: ''
+					audioFileName: '',
+					volumeMultiplier: 1
 				}
 			]
 		}
@@ -163,7 +164,8 @@ describe('recording instrument samples', () => {
 							key: 'Y',
 							description: 'Second hit',
 							audioFileKey: '',
-							audioFileName: ''
+							audioFileName: '',
+							volumeMultiplier: 1
 						}
 					]
 				}
@@ -177,5 +179,21 @@ describe('recording instrument samples', () => {
 
 		expect(keyInputs[1]).toHaveValue('Y');
 		expect(onEvent).not.toHaveBeenCalled();
+	});
+
+	it('sends a per-sample volume multiplier', async () => {
+		const onEvent = vi.fn();
+		render(Instruments, { ui, onEvent });
+
+		await fireEvent.input(screen.getByRole('slider', { name: 'Sample volume for Main hit' }), {
+			target: { value: '50' }
+		});
+
+		expect(onEvent).toHaveBeenCalledWith({
+			event: InstrumentEvent.ChangeHitVolume,
+			instrumentId: 'instrument-1',
+			hitId: 'hit-1',
+			volumeMultiplier: 0.5
+		});
 	});
 });

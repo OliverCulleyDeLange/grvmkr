@@ -7,6 +7,7 @@ export function mapSavedHitV2ToHitTypeWithId(savedHit: SavedHitV2): HitTypeWithI
 		key: savedHit.key,
 		description: savedHit.description,
 		audioFileName: savedHit.audio_file_name,
+		volumeMultiplier: savedHit.volume_multiplier,
 		trimStartSeconds: savedHit.trim_start_seconds,
 		trimEndSeconds: savedHit.trim_end_seconds
 	};

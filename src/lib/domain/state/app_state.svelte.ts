@@ -265,6 +265,20 @@ export class AppStateStore {
 					this.cellToolsStore
 				);
 				break;
+			case InstrumentEvent.ChangeHitVolume:
+				this.instrumentStore.onChangeHitVolume(
+					event.volumeMultiplier,
+					event.instrumentId,
+					event.hitId,
+					this.fileStore.getInstrumentVolume(event.instrumentId)
+				);
+				await syncInstruments(
+					this.fileStore,
+					this.gridStore,
+					this.instrumentStore,
+					this.cellToolsStore
+				);
+				break;
 			case InstrumentEvent.ChangeSample:
 				await this.instrumentStore.onChangeSample(event.file, event.instrumentId, event.hitId);
 				await syncInstruments(

@@ -21,6 +21,7 @@ export function mapHitDtoToHitTypeWithId(dto: HitDto): HitTypeWithId {
 		key: dto.key ?? 'err',
 		description: dto.description,
 		audioFileName: dto.audioFileName,
+		volumeMultiplier: dto.volumeMultiplier,
 		trimStartSeconds: dto.trimStartSeconds,
 		trimEndSeconds: dto.trimEndSeconds
 	};

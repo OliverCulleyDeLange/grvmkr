@@ -33,6 +33,7 @@ function mapHitTypeUi(hitType: HitTypeWithId): HitTypeUi {
 		description: hitType.description,
 		audioFileKey: hitType.audioFileName,
 		audioFileName: hitType.audioFileName.split('--grvmkr--').at(-1) ?? hitType.audioFileName,
+		volumeMultiplier: hitType.volumeMultiplier ?? 1,
 		trimStartSeconds: hitType.trimStartSeconds,
 		trimEndSeconds: hitType.trimEndSeconds
 	};
