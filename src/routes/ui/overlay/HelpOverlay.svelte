@@ -1,9 +1,6 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 
-	type Tip = string | { text: string; isNew: true };
-	type TipSection = { title: string; tips: Tip[] };
-
 	let {
 		closeDialog,
 		reset,
@@ -16,7 +13,7 @@
 		loadExample: () => void;
 	} = $props();
 
-	const tipSections: TipSection[] = [
+	const tipSections = [
 		{
 			title: 'Quick keyboard workflow',
 			tips: [
@@ -68,10 +65,7 @@
 				'Use My Grooves to switch grooves. Use New to start one.',
 				'You cannot delete the open groove from My Grooves.',
 				'Save to File exports a groove and its samples. Load File imports one as a new copy.',
-				{
-					text: 'Load File can import Mango Drum .grid compositions, matching familiar sounds where possible.',
-					isNew: true
-				},
+				'Load File can import Mango Drum .grid compositions, matching familiar sounds where possible.',
 				'Print / Save PDF creates a print-friendly version.',
 				'Export files for backups or sharing between devices.',
 				'GrvMkr supports light and dark themes and works offline after loading once.',
@@ -119,16 +113,7 @@
 					</summary>
 					<ul class="mx-8 mb-4 list-disc space-y-2">
 						{#each section.tips as tip}
-							<li>
-								<span class="inline-flex flex-wrap items-center gap-2">
-									{#if typeof tip !== 'string' && tip.isNew}
-										<span class="badge badge-primary badge-sm font-bold uppercase tracking-wide"
-											>New</span
-										>
-									{/if}
-									<span>{typeof tip === 'string' ? tip : tip.text}</span>
-								</span>
-							</li>
+							<li>{tip}</li>
 						{/each}
 					</ul>
 				</details>
