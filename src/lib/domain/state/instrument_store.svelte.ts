@@ -65,6 +65,7 @@ export class InstrumentStore implements InstrumentRepositoryI {
 			console.error('Error initialising instruments', e);
 			await this.setupDefaultInstruments();
 		}
+		await this.downloadDefaultAudioFiles();
 		return this.instruments;
 	}
 
@@ -72,7 +73,6 @@ export class InstrumentStore implements InstrumentRepositoryI {
 		for (const instrument of defaultInstruments) {
 			await this.addInstrumentFromConfig(instrument);
 		}
-		void this.downloadDefaultAudioFiles();
 	}
 
 	async playHit(hit: InstrumentHit | undefined, delayMs = 0) {
@@ -354,6 +354,7 @@ export class InstrumentStore implements InstrumentRepositoryI {
 		for (const instrument of instruments) {
 			await this.saveInstrumentToStateAndDb(instrument, true);
 		}
+		await this.downloadDefaultAudioFiles();
 	}
 
 	async reset() {
@@ -399,22 +400,29 @@ export class InstrumentStore implements InstrumentRepositoryI {
 
 	// Downloads default audio files if they don't exist in the db already
 	private async downloadDefaultAudioFiles() {
+		const defaultAudioFileNames = new Set(
+			defaultInstruments.flatMap((instrument) =>
+				instrument.hitTypes.map((hit) => hit.audioFileName).filter(Boolean)
+			)
+		);
 		await Promise.all(
 			Array.from(this.instruments.values()).flatMap((instrument) =>
-				Array.from(instrument.hitTypes.values()).map(async (hit) => {
-					try {
-						const exists = await this.audioDb.audioExists(hit.audioFileName);
-						if (!exists) {
-							const res = await fetch(`./mp3/${hit.audioFileName}`);
-							if (!res.ok) throw new Error(`HTTP ${res.status}`);
-							const blob = await res.blob();
-							const file = new File([blob], hit.audioFileName, { type: blob.type });
-							await this.audioDb.storeAudio(file, file.name);
+				Array.from(instrument.hitTypes.values())
+					.filter((hit) => defaultAudioFileNames.has(hit.audioFileName))
+					.map(async (hit) => {
+						try {
+							const exists = await this.audioDb.audioExists(hit.audioFileName);
+							if (!exists) {
+								const res = await fetch(`./mp3/${hit.audioFileName}`);
+								if (!res.ok) throw new Error(`HTTP ${res.status}`);
+								const blob = await res.blob();
+								const file = new File([blob], hit.audioFileName, { type: blob.type });
+								await this.audioDb.storeAudio(file, file.name);
+							}
+						} catch (error) {
+							console.error(`Failed to download/store ${hit.audioFileName}:`, error);
 						}
-					} catch (error) {
-						console.error(`Failed to download/store ${hit.audioFileName}:`, error);
-					}
-				})
+					})
 			)
 		);
 	}
