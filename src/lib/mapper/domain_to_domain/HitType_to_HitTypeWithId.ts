@@ -5,7 +5,9 @@ export function mapHitTypeToHitTypeWithId(hitId: string, hit: HitType): HitTypeW
 		id: hitId,
 		key: hit.key,
 		description: hit.description,
-		audioFileName: hit.audioFileName
+		audioFileName: hit.audioFileName,
+		trimStartSeconds: hit.trimStartSeconds,
+		trimEndSeconds: hit.trimEndSeconds
 	};
 	return hitWithId;
 }

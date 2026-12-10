@@ -64,11 +64,8 @@ describe('SampleTrimmer', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Apply trim' }));
 
 		await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
-		const file = onSave.mock.calls[0][0] as File;
-		expect(file).toBeInstanceOf(File);
-		expect(file.name).toMatch(/^trimmed-\d+\.wav$/);
-		expect(file.type).toBe('audio/wav');
-		expect(file.size).toBe(52);
+		expect(onSave.mock.calls[0][0]).toBeCloseTo(0.5);
+		expect(onSave.mock.calls[0][1]).toBeCloseTo(1.5);
 	});
 
 	it('distinguishes a missing stored sample from a decoding error', async () => {
@@ -123,5 +120,20 @@ describe('SampleTrimmer', () => {
 		expect(screen.getByText('Start: 0:00.250')).toBeInTheDocument();
 		expect(screen.getByText('End: 0:01.750')).toBeInTheDocument();
 		expect(screen.getByText('Selected 0:01.500 of 0:02.000')).toBeInTheDocument();
+	});
+
+	it('reopens with previously saved non-destructive trim points', async () => {
+		render(SampleTrimmer, {
+			fileName: 'sample.wav',
+			sampleLabel: 'Drum: Main hit',
+			initialStartSeconds: 0.25,
+			initialEndSeconds: 1.25,
+			onSave: vi.fn(),
+			onClose: vi.fn()
+		});
+
+		expect(await screen.findByText('Start: 0:00.250')).toBeInTheDocument();
+		expect(screen.getByText('End: 0:01.250')).toBeInTheDocument();
+		expect(screen.getByText('Selected 0:01.000 of 0:02.000')).toBeInTheDocument();
 	});
 });

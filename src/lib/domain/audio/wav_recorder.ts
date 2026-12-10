@@ -20,7 +20,11 @@ export class WavRecorder {
 		);
 	}
 
-	async start(stream: MediaStream): Promise<void> {
+	// Create and resume the context during the original button click. Waiting until after
+	// a first-time microphone permission prompt can lose browser user activation and leave
+	// the context suspended, producing a silent first take.
+	async prepare(): Promise<void> {
+		if (this.audioContext) return;
 		const AudioCtx =
 			window.AudioContext ||
 			(window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -29,17 +33,25 @@ export class WavRecorder {
 		this.audioContext = new AudioCtx();
 		this.sampleRate = this.audioContext.sampleRate;
 		this.chunks = [];
-		this.source = this.audioContext.createMediaStreamSource(stream);
-		this.processor = this.audioContext.createScriptProcessor(4096, 1, 1);
-		this.silentGain = this.audioContext.createGain();
+		if (this.audioContext.state === 'suspended') await this.audioContext.resume();
+		if (this.audioContext.state !== 'running') {
+			throw new Error(`Audio recording context did not start (${this.audioContext.state})`);
+		}
+	}
+
+	async start(stream: MediaStream): Promise<void> {
+		await this.prepare();
+		const audioContext = this.audioContext!;
+		this.source = audioContext.createMediaStreamSource(stream);
+		this.processor = audioContext.createScriptProcessor(4096, 1, 1);
+		this.silentGain = audioContext.createGain();
 		this.silentGain.gain.value = 0;
 		this.processor.onaudioprocess = (event) => {
 			this.chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
 		};
 		this.source.connect(this.processor);
 		this.processor.connect(this.silentGain);
-		this.silentGain.connect(this.audioContext.destination);
-		await this.audioContext.resume();
+		this.silentGain.connect(audioContext.destination);
 	}
 
 	async stop(): Promise<Blob> {

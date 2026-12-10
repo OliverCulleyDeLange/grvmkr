@@ -122,6 +122,11 @@ export class InstrumentStore implements InstrumentRepositoryI {
 	}
 
 	onChangeHitKey(value: string, instrumentId: InstrumentId, hitId: HitId) {
+		const instrument = this.instruments.get(instrumentId);
+		const duplicate = [...(instrument?.hitTypes.values() ?? [])].some(
+			(hit) => hit.id !== hitId && hit.key === value
+		);
+		if (duplicate) return;
 		this.updateInstrumentHit(instrumentId, hitId, (hit) => {
 			hit.key = value;
 		});
@@ -139,6 +144,21 @@ export class InstrumentStore implements InstrumentRepositoryI {
 		const storedFilename = await this.audioDb.storeAudio(file, uniqueFilename);
 		this.updateInstrumentHit(instrumentId, hitId, (hit) => {
 			hit.audioFileName = storedFilename;
+			hit.trimStartSeconds = undefined;
+			hit.trimEndSeconds = undefined;
+		});
+		this.audioManager.removeHit(hitId);
+	}
+
+	onChangeSampleTrim(
+		startSeconds: number,
+		endSeconds: number,
+		instrumentId: InstrumentId,
+		hitId: HitId
+	) {
+		this.updateInstrumentHit(instrumentId, hitId, (hit) => {
+			hit.trimStartSeconds = Math.max(0, startSeconds);
+			hit.trimEndSeconds = Math.max(hit.trimStartSeconds, endSeconds);
 		});
 		this.audioManager.removeHit(hitId);
 	}

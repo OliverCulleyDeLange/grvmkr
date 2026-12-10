@@ -1,12 +1,12 @@
 import {
 	AudioDb,
 	ProblemEvent,
-	serialiseToSaveFileV5,
+	serialiseToSaveFileV6,
 	type FileRepositoryI,
 	type GridRepositoryI,
 	type InstrumentRepositoryI,
 	type OnEvent,
-	type SaveFileV5
+	type SaveFileV6
 } from '$lib';
 import JSZip from 'jszip';
 
@@ -17,7 +17,7 @@ export async function saveFileUseCase(
 	instrumentStore: InstrumentRepositoryI
 ) {
 	const audioDb = new AudioDb();
-	const saveFile: SaveFileV5 = serialiseToSaveFileV5(
+	const saveFile: SaveFileV6 = serialiseToSaveFileV6(
 		fileStore.getFile().name,
 		Array.from(gridStore.getGrids().values()),
 		Array.from(instrumentStore.getInstruments().values()),

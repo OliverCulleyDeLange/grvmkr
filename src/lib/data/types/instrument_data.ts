@@ -18,4 +18,6 @@ export type HitDto = {
 	key: HitKey;
 	description: string;
 	audioFileName: string;
+	trimStartSeconds?: number;
+	trimEndSeconds?: number;
 };

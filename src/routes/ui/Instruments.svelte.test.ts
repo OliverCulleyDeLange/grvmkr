@@ -25,11 +25,16 @@ const ui: InstrumentsUi = {
 };
 
 let processor: { onaudioprocess: ((event: AudioProcessingEvent) => void) | null };
+let recordingContextCount = 0;
 
 class MockRecordingAudioContext {
 	sampleRate = 48000;
 	state: AudioContextState = 'running';
 	destination = {} as AudioDestinationNode;
+
+	constructor() {
+		recordingContextCount++;
+	}
 
 	createMediaStreamSource() {
 		return { connect: vi.fn(), disconnect: vi.fn() };
@@ -68,9 +73,15 @@ describe('recording instrument samples', () => {
 
 	beforeEach(() => {
 		stopTrack.mockClear();
+		recordingContextCount = 0;
 		Object.defineProperty(navigator, 'mediaDevices', {
 			configurable: true,
-			value: { getUserMedia: vi.fn().mockResolvedValue(stream) }
+			value: {
+				getUserMedia: vi.fn().mockImplementation(() => {
+					expect(recordingContextCount).toBe(1);
+					return Promise.resolve(stream);
+				})
+			}
 		});
 		globalThis.AudioContext = MockRecordingAudioContext as unknown as typeof AudioContext;
 	});
@@ -113,6 +124,16 @@ describe('recording instrument samples', () => {
 			'aria-valuetext',
 			'0:00.040'
 		);
+		await fireEvent.click(screen.getByRole('button', { name: 'Apply trim' }));
+		await waitFor(() => expect(events).toHaveLength(2));
+		expect(events.filter((event) => event.event === InstrumentEvent.ChangeSample)).toHaveLength(1);
+		expect(events[1]).toMatchObject({
+			event: InstrumentEvent.ChangeSampleTrim,
+			instrumentId: 'instrument-1',
+			hitId: 'hit-1',
+			startSeconds: 0.04,
+			endSeconds: 0.1
+		});
 		expect(screen.getByRole('button', { name: 'Record sample for Main hit' })).toBeEnabled();
 	});
 
@@ -128,5 +149,33 @@ describe('recording instrument samples', () => {
 			'Microphone access was denied. Allow access in your browser settings and try again.'
 		);
 		expect(screen.getByRole('button', { name: 'Record sample for Main hit' })).toBeEnabled();
+	});
+
+	it('rejects a manually entered hit key already used by the instrument', async () => {
+		const duplicateKeyUi: InstrumentsUi = {
+			instruments: [
+				{
+					...ui.instruments[0],
+					hitTypes: [
+						ui.instruments[0].hitTypes[0],
+						{
+							id: 'hit-2',
+							key: 'Y',
+							description: 'Second hit',
+							audioFileKey: '',
+							audioFileName: ''
+						}
+					]
+				}
+			]
+		};
+		const onEvent = vi.fn();
+		render(Instruments, { ui: duplicateKeyUi, onEvent });
+		const keyInputs = screen.getAllByRole('textbox', { name: 'Hit key for My instrument' });
+
+		await fireEvent.input(keyInputs[1], { target: { value: 'X' } });
+
+		expect(keyInputs[1]).toHaveValue('Y');
+		expect(onEvent).not.toHaveBeenCalled();
 	});
 });

@@ -43,7 +43,7 @@ export class AudioManager {
 			const audioFileName = hit.audioFileName;
 			// Loading audio can fail if the sample isn't found
 			const fileUrl = await this.audioDb.loadAudioFileUrl(audioFileName);
-			const player = new AudioPlayer(fileUrl);
+			const player = new AudioPlayer(fileUrl, hit.trimStartSeconds, hit.trimEndSeconds);
 			await player.loadAudio(this.audioContext!);
 			const pending = this.pendingVolumes.get(hit.id);
 			player.setVolume(pending ?? volume);

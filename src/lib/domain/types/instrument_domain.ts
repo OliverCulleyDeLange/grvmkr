@@ -23,4 +23,6 @@ export type HitType = {
 	key: HitTypeKey;
 	description: string;
 	audioFileName: string;
+	trimStartSeconds?: number;
+	trimEndSeconds?: number;
 };

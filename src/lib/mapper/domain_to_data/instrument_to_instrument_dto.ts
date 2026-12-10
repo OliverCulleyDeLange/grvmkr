@@ -5,7 +5,9 @@ export function mapHitTypeToHitDto(hitType: HitTypeWithId): HitDto {
 		id: hitType.id,
 		key: hitType.key,
 		description: hitType.description,
-		audioFileName: hitType.audioFileName
+		audioFileName: hitType.audioFileName,
+		trimStartSeconds: hitType.trimStartSeconds,
+		trimEndSeconds: hitType.trimEndSeconds
 	};
 	return dto;
 }

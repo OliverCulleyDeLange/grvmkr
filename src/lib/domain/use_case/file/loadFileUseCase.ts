@@ -9,6 +9,7 @@ import {
 	mapSavedInstrumentsV1ToInstrumentWithIds,
 	mapSavedInstrumentsV3ToInstrumentWithIds,
 	mapSavedInstrumentsV4ToInstrumentWithIds,
+	mapSavedInstrumentsV5ToInstrumentWithIds,
 	ProblemEvent,
 	type FileRepositoryI,
 	type Grid,
@@ -24,7 +25,8 @@ import {
 	type SaveFileV2,
 	type SaveFileV3,
 	type SaveFileV4,
-	type SaveFileV5
+	type SaveFileV5,
+	type SaveFileV6
 } from '$lib';
 import JSZip from 'jszip';
 
@@ -176,6 +178,15 @@ export function parseSaveFile(saveFileText: string, regenerateIds = false): GrvM
 		case 5: {
 			const f = saveFileBase as SaveFileV5;
 			instruments = mapSavedInstrumentsV4ToInstrumentWithIds(f.instruments);
+			keyedInstruments = new Map(instruments.map((i) => [i.id, i]));
+			grids = f.grids.map((g) => mapSavedGridV5ToGrid(g, keyedInstruments));
+			fileName = f.name;
+			instrumentVolumes = Object.fromEntries(f.instruments.map((i) => [i.id, i.volume]));
+			break;
+		}
+		case 6: {
+			const f = saveFileBase as SaveFileV6;
+			instruments = mapSavedInstrumentsV5ToInstrumentWithIds(f.instruments);
 			keyedInstruments = new Map(instruments.map((i) => [i.id, i]));
 			grids = f.grids.map((g) => mapSavedGridV5ToGrid(g, keyedInstruments));
 			fileName = f.name;

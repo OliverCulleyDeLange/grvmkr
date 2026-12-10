@@ -7,9 +7,13 @@ export class AudioPlayer {
 	private activeSources = new Set<AudioBufferSourceNode>();
 	private gainNode: GainNode | null = null;
 	private audioContext: AudioContext | null = null;
+	private trimStartSeconds: number;
+	private trimEndSeconds: number | undefined;
 
-	constructor(url: string) {
+	constructor(url: string, trimStartSeconds = 0, trimEndSeconds?: number) {
 		this.url = url;
+		this.trimStartSeconds = trimStartSeconds;
+		this.trimEndSeconds = trimEndSeconds;
 	}
 
 	// Fetches the audio url, which should be a local blob URL created from
@@ -38,6 +42,13 @@ export class AudioPlayer {
 
 	play(delayMs = 0): void {
 		if (this.audioBuffer && this.audioContext) {
+			const startOffset = Math.max(0, Math.min(this.trimStartSeconds, this.audioBuffer.duration));
+			const endOffset = Math.max(
+				startOffset,
+				Math.min(this.trimEndSeconds ?? this.audioBuffer.duration, this.audioBuffer.duration)
+			);
+			const playbackDuration = endOffset - startOffset;
+			if (playbackDuration <= 0) return;
 			const sourceNode = this.audioContext.createBufferSource();
 			sourceNode.buffer = this.audioBuffer;
 			if (this.gainNode) {
@@ -51,7 +62,11 @@ export class AudioPlayer {
 				sourceNode.disconnect();
 				this.activeSources.delete(sourceNode);
 			};
-			sourceNode.start(this.audioContext.currentTime + Math.max(0, delayMs) / 1000);
+			sourceNode.start(
+				this.audioContext.currentTime + Math.max(0, delayMs) / 1000,
+				startOffset,
+				playbackDuration
+			);
 		} else {
 			console.error(`Audio not loaded yet for ${this.url}`);
 		}

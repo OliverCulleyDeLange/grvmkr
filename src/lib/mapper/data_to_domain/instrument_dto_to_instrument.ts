@@ -20,6 +20,8 @@ export function mapHitDtoToHitTypeWithId(dto: HitDto): HitTypeWithId {
 		id: dto.id,
 		key: dto.key ?? 'err',
 		description: dto.description,
-		audioFileName: dto.audioFileName
+		audioFileName: dto.audioFileName,
+		trimStartSeconds: dto.trimStartSeconds,
+		trimEndSeconds: dto.trimEndSeconds
 	};
 }

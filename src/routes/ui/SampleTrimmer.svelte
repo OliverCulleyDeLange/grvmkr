@@ -1,11 +1,5 @@
 <script lang="ts">
-	import {
-		AudioDb,
-		encodeAudioBufferRangeAsWav,
-		findFirstTransientSeconds,
-		formatSampleTime,
-		getWaveformPeaks
-	} from '$lib';
+	import { AudioDb, findFirstTransientSeconds, formatSampleTime, getWaveformPeaks } from '$lib';
 	import { onDestroy, onMount } from 'svelte';
 
 	let {
@@ -13,6 +7,8 @@
 		sampleLabel,
 		sourceBlob,
 		autoSelectFirstTransient = false,
+		initialStartSeconds,
+		initialEndSeconds,
 		onSave,
 		onClose
 	}: {
@@ -20,7 +16,9 @@
 		sampleLabel: string;
 		sourceBlob?: Blob;
 		autoSelectFirstTransient?: boolean;
-		onSave: (file: File) => void;
+		initialStartSeconds?: number;
+		initialEndSeconds?: number;
+		onSave: (startSeconds: number, endSeconds: number) => void;
 		onClose: () => void;
 	} = $props();
 
@@ -61,11 +59,13 @@
 			audioContext = new AudioCtx();
 			const blob = sourceBlob ?? (await new AudioDb().loadAudioBlob(fileName));
 			audioBuffer = await audioContext.decodeAudioData(await readBlob(blob));
-			endSeconds = audioBuffer.duration;
-			if (autoSelectFirstTransient) {
+			endSeconds = Math.min(initialEndSeconds ?? audioBuffer.duration, audioBuffer.duration);
+			if (initialStartSeconds !== undefined) {
+				startSeconds = Math.min(initialStartSeconds, Math.max(0, endSeconds - 0.01));
+			} else if (autoSelectFirstTransient) {
 				startSeconds = Math.min(
 					findFirstTransientSeconds(audioBuffer),
-					Math.max(0, audioBuffer.duration - 0.01)
+					Math.max(0, endSeconds - 0.01)
 				);
 			}
 			peaks = getWaveformPeaks(audioBuffer);
@@ -195,9 +195,7 @@
 	function applyTrim() {
 		if (!audioBuffer) return;
 		stopPreview();
-		const blob = encodeAudioBufferRangeAsWav(audioBuffer, startSeconds, endSeconds);
-		const file = new File([blob], `trimmed-${Date.now()}.wav`, { type: blob.type });
-		onSave(file);
+		onSave(startSeconds, endSeconds);
 	}
 
 	onDestroy(() => {

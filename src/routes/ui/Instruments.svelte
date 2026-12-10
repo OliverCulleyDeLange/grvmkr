@@ -32,6 +32,8 @@
 		label: string;
 		sourceBlob?: Blob;
 		autoSelectFirstTransient?: boolean;
+		initialStartSeconds?: number;
+		initialEndSeconds?: number;
 	} | null>(null);
 
 	function sampleLabel(instrumentId: InstrumentId, hitId: HitId) {
@@ -82,6 +84,8 @@
 
 		recording = { instrumentId, hitId, phase: 'requesting' };
 		try {
+			wavRecorder = new WavRecorder();
+			await wavRecorder.prepare();
 			const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 			if (isDestroyed || !isRecordingHit(instrumentId, hitId)) {
 				stream.getTracks().forEach((track) => track.stop());
@@ -89,7 +93,6 @@
 			}
 
 			mediaStream = stream;
-			wavRecorder = new WavRecorder();
 			await wavRecorder.start(stream);
 			recording = { instrumentId, hitId, phase: 'recording' };
 			elapsedSeconds = 0;
@@ -152,13 +155,14 @@
 		}
 	}
 
-	function saveTrimmedSample(file: File) {
+	function saveSampleTrim(startSeconds: number, endSeconds: number) {
 		if (!trimming) return;
 		onEvent({
-			event: InstrumentEvent.ChangeSample,
+			event: InstrumentEvent.ChangeSampleTrim,
 			instrumentId: trimming.instrumentId,
 			hitId: trimming.hitId,
-			file
+			startSeconds,
+			endSeconds
 		});
 		trimming = null;
 	}
@@ -238,6 +242,13 @@
 							oninput={(e: Event) => {
 								const target = e.target as HTMLInputElement | null;
 								if (target) {
+									const duplicate = instrumentUi.hitTypes.some(
+										(hit) => hit.id !== hitUi.id && hit.key === target.value
+									);
+									if (duplicate) {
+										target.value = hitUi.key;
+										return;
+									}
 									onEvent({
 										event: InstrumentEvent.ChangeHitKey,
 										instrumentId: instrumentUi.id,
@@ -304,7 +315,9 @@
 										instrumentId: instrumentUi.id,
 										hitId: hitUi.id,
 										fileName: hitUi.audioFileKey,
-										label: `${instrumentUi.name}: ${hitUi.description || hitUi.key}`
+										label: `${instrumentUi.name}: ${hitUi.description || hitUi.key}`,
+										initialStartSeconds: hitUi.trimStartSeconds,
+										initialEndSeconds: hitUi.trimEndSeconds
 									})}
 								aria-label={`Trim sample for ${hitUi.description || instrumentUi.name}`}
 							>
@@ -380,7 +393,9 @@
 		sampleLabel={trimming.label}
 		sourceBlob={trimming.sourceBlob}
 		autoSelectFirstTransient={trimming.autoSelectFirstTransient}
-		onSave={saveTrimmedSample}
+		initialStartSeconds={trimming.initialStartSeconds}
+		initialEndSeconds={trimming.initialEndSeconds}
+		onSave={saveSampleTrim}
 		onClose={() => (trimming = null)}
 	/>
 {/if}

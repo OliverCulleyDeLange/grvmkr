@@ -274,6 +274,20 @@ export class AppStateStore {
 					this.cellToolsStore
 				);
 				break;
+			case InstrumentEvent.ChangeSampleTrim:
+				this.instrumentStore.onChangeSampleTrim(
+					event.startSeconds,
+					event.endSeconds,
+					event.instrumentId,
+					event.hitId
+				);
+				await syncInstruments(
+					this.fileStore,
+					this.gridStore,
+					this.instrumentStore,
+					this.cellToolsStore
+				);
+				break;
 			case InstrumentEvent.RemoveHit:
 				this.instrumentStore.removeHit(event.instrumentId, event.hitId);
 				await syncInstruments(
