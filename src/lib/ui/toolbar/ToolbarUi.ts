@@ -6,4 +6,5 @@ export type ToolbarUi = {
 	errors: AppErrorUi[];
 	fileName: string;
 	playingFile: boolean;
+	exportingMp3: boolean;
 };

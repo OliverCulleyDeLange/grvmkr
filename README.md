@@ -26,6 +26,7 @@
 - ✅ Save your composition grids as a file, which can be re-loaded on other computers. Useful for sharing with band members!
 - ✅ Save or print your composition grids as a PDF file for sharing with others
   - Technically possible by 'Printing to PDF'. I've made sure the grids aren't split between pages.
+- ✅ Export the whole song as an MP3
 - ✅ Saving progress automatically so you don't lose everything if you refresh the page
 - ✅ Mute / Solo and instrument volume controls
 - ✅ Dark mode theme

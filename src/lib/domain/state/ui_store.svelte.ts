@@ -19,6 +19,7 @@ export class UiStore {
 	public shouldShowDebugOverlay: boolean = $state(false);
 	public showGrooveSelector: boolean = $state(false);
 	public showResetConfirmation: boolean = $state(false);
+	public exportingMp3: boolean = $state(false);
 	public screenWidth: number = $state(1024); // Safe default for SSR
 
 	// Store references
@@ -53,7 +54,8 @@ export class UiStore {
 				this.fileStore.file.name,
 				this.errorStore.errors,
 				this.darkMode,
-				this.playbackStore.isPlayingFile()
+				this.playbackStore.isPlayingFile(),
+				this.exportingMp3
 			)
 		);
 	});

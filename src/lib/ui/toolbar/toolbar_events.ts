@@ -2,6 +2,7 @@
 export type ToolbarEvents =
 	| New
 	| Save
+	| ExportMp3
 	| LoadFile
 	| LoadLocalGroove
 	| DeleteLocalGroove
@@ -13,6 +14,7 @@ export type ToolbarEvents =
 export enum ToolbarEvent {
 	New = 'New',
 	Save = 'Save',
+	ExportMp3 = 'ExportMp3',
 	LoadFile = 'Load',
 	LoadLocalGroove = 'LoadLocalGroove',
 	DeleteLocalGroove = 'DeleteLocalGroove',
@@ -28,6 +30,9 @@ export type New = {
 };
 export type Save = {
 	event: ToolbarEvent.Save;
+};
+export type ExportMp3 = {
+	event: ToolbarEvent.ExportMp3;
 };
 export type LoadFile = {
 	event: ToolbarEvent.LoadFile;

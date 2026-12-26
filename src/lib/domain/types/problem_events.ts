@@ -7,13 +7,15 @@ export type ProblemEvents =
 	| DebugLog
 	| MissingSampleAudio
 	| LoadedNonGrooveFile
-	| LoadedInvalidGrooveFile;
+	| LoadedInvalidGrooveFile
+	| Mp3ExportFailed;
 
 export enum ProblemEvent {
 	MissingSampleAudio = 'MissingSampleAudio',
 	DatabaseError = 'DatabaseError',
 	LoadedNonGrooveFile = 'LoadedNonGrooveFile',
 	LoadedInvalidGrooveFile = 'LoadedInvalidGrooveFile',
+	Mp3ExportFailed = 'Mp3ExportFailed',
 	DebugLog = 'DebugLog'
 }
 
@@ -36,6 +38,11 @@ export type LoadedNonGrooveFile = {
 export type LoadedInvalidGrooveFile = {
 	event: ProblemEvent.LoadedInvalidGrooveFile;
 	fileName: string;
+	reason: string;
+};
+
+export type Mp3ExportFailed = {
+	event: ProblemEvent.Mp3ExportFailed;
 	reason: string;
 };
 

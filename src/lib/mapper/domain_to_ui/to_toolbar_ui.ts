@@ -5,7 +5,8 @@ export function mapToolbarUi(
 	filename: string,
 	errors: Map<string, AppError>,
 	darkMode: boolean,
-	playingFile: boolean
+	playingFile: boolean,
+	exportingMp3: boolean
 ): ToolbarUi {
 	const errorUi: AppErrorUi[] = [...errors.values()].map((e) => {
 		return {
@@ -24,7 +25,8 @@ export function mapToolbarUi(
 		errors: errorUi,
 		fileName: filename,
 		darkMode,
-		playingFile
+		playingFile,
+		exportingMp3
 	};
 	return ui;
 }
