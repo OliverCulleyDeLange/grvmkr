@@ -67,6 +67,7 @@
 				'Save to File exports a groove and its samples. Load File imports one as a new copy.',
 				'Load File can import Mango Drum .grid compositions, matching familiar sounds where possible.',
 				'Print / Save PDF creates a print-friendly version.',
+				'Export MP3 saves the whole song as audio. Muted instruments are left out.',
 				'Export files for backups or sharing between devices.',
 				'GrvMkr supports light and dark themes and works offline after loading once.',
 				'Reset deletes all local grooves and samples. Export anything important first.'

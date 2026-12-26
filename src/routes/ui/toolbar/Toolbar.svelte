@@ -55,6 +55,14 @@
 			Print / Save PDF
 		</button>
 
+		<button
+			class="btn btn-outline btn-sm"
+			disabled={toolbarUi.exportingMp3}
+			onclick={() => onEvent({ event: ToolbarEvent.ExportMp3 })}
+		>
+			{toolbarUi.exportingMp3 ? 'Exporting...' : 'Export MP3'}
+		</button>
+
 		<button class="btn btn-outline btn-sm" onclick={toggleShowHelp}> ? </button>
 
 		<button onclick={() => toggleLightDark()} class="btn btn-outline btn-sm">

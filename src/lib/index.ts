@@ -45,6 +45,7 @@ export * from './domain/use_case/file/loadExampleFileUseCase';
 export * from './domain/use_case/file/loadFileUseCase';
 export * from './domain/use_case/file/newGrooveUseCase';
 export * from './domain/use_case/file/saveFileUseCase';
+export * from './domain/use_case/file/exportMp3UseCase';
 
 export * from './domain/use_case/instrument/removeInstrumentUseCase';
 export * from './domain/use_case/instrument/addInstrumentUseCase';
