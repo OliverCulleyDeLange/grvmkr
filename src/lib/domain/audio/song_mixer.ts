@@ -1,22 +1,37 @@
-import type { HitId, InstrumentId } from '../types/instrument_domain';
+import type { InstrumentHit } from '../types/grid_domain';
+import type { HitId, HitType } from '../types/instrument_domain';
 import type { SongSchedule } from './song_schedule';
 
 // One Float32Array per channel. Mono samples have a single channel.
 export type Pcm = Float32Array[];
+
+// Keeps only the part of the sample the hit has been trimmed to
+export function trimSample(
+	sample: Pcm,
+	{ trimStartSeconds, trimEndSeconds }: Pick<HitType, 'trimStartSeconds' | 'trimEndSeconds'>,
+	sampleRate: number
+): Pcm {
+	const start = Math.round(Math.max(0, trimStartSeconds ?? 0) * sampleRate);
+	const end =
+		trimEndSeconds === undefined
+			? undefined
+			: Math.max(start, Math.round(trimEndSeconds * sampleRate));
+	return sample.map((channel) => channel.subarray(start, end));
+}
 
 // Mixes the scheduled hits into mono or stereo PCM. All samples must already be at `sampleRate`.
 // The result runs past the end of the last grid if needed, so the final hits can ring out.
 export function mixSong(
 	schedule: SongSchedule,
 	samples: Map<HitId, Pcm>,
-	getVolume: (instrumentId: InstrumentId) => number,
+	getVolume: (hit: InstrumentHit) => number,
 	sampleRate: number
 ): Pcm {
 	const toFrame = (ms: number) => Math.round((ms / 1000) * sampleRate);
 
 	const placedHits = schedule.hits.flatMap(({ hit, timeMs }) => {
 		const sample = samples.get(hit.hitId);
-		return sample ? [{ sample, start: toFrame(timeMs), volume: getVolume(hit.instrumentId) }] : [];
+		return sample ? [{ sample, start: toFrame(timeMs), volume: getVolume(hit) }] : [];
 	});
 
 	let length = toFrame(schedule.durationMs);

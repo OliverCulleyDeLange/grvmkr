@@ -1,15 +1,17 @@
 import {
 	AudioDb,
 	defaultVolume,
+	effectiveHitVolume,
 	ProblemEvent,
 	type FileRepositoryI,
 	type GridRepositoryI,
 	type HitId,
+	type InstrumentHit,
 	type InstrumentRepositoryI,
 	type OnEvent
 } from '$lib';
 import { encodeMp3 } from '../../audio/mp3_encoder';
-import { mixSong, type Pcm } from '../../audio/song_mixer';
+import { mixSong, trimSample, type Pcm } from '../../audio/song_mixer';
 import { buildSongSchedule, type SongSchedule } from '../../audio/song_schedule';
 
 const SAMPLE_RATE = 44100;
@@ -33,7 +35,12 @@ export async function exportMp3UseCase(
 			throw new Error('there are no sounds to export. Add some hits, or unmute an instrument');
 		}
 
-		const pcm = mixSong(schedule, samples, (id) => volumes[id] ?? defaultVolume, SAMPLE_RATE);
+		const getVolume = ({ instrumentId, hitId }: InstrumentHit) => {
+			const instrumentVolume = volumes[instrumentId] ?? defaultVolume;
+			const hit = instrumentStore.getInstrument(instrumentId)?.hitTypes.get(hitId);
+			return hit ? effectiveHitVolume(hit, instrumentVolume) : instrumentVolume;
+		};
+		const pcm = mixSong(schedule, samples, getVolume, SAMPLE_RATE);
 		download(await encodeMp3(pcm, SAMPLE_RATE), `${name.trim() || 'GrvMkr'}.mp3`);
 	} catch (e: unknown) {
 		console.error('Error exporting MP3', e);
@@ -65,10 +72,10 @@ async function loadSamples(
 			try {
 				const response = await fetch(url);
 				const buffer = await decoder.decodeAudioData(await response.arrayBuffer());
-				samples.set(
-					hitId,
-					Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i))
+				const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) =>
+					buffer.getChannelData(i)
 				);
+				samples.set(hitId, trimSample(channels, hit, SAMPLE_RATE));
 			} finally {
 				URL.revokeObjectURL(url);
 			}
