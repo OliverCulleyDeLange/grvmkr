@@ -1,4 +1,10 @@
-import type { ErrorId, AppError, LoadedNonGrooveFile, LoadedInvalidGrooveFile } from '$lib';
+import type {
+	ErrorId,
+	AppError,
+	LoadedNonGrooveFile,
+	LoadedInvalidGrooveFile,
+	Mp3ExportFailed
+} from '$lib';
 import {
 	ProblemEvent,
 	type DatabaseError,
@@ -26,6 +32,9 @@ export class ErrorStore {
 				break;
 			case ProblemEvent.LoadedInvalidGrooveFile:
 				this.handleLoadedInvalidGrooveFile(event);
+				break;
+			case ProblemEvent.Mp3ExportFailed:
+				this.handleMp3ExportFailed(event);
 				break;
 		}
 	}
@@ -78,6 +87,14 @@ export class ErrorStore {
 			}
 		};
 
+		this.errors.set(error.id, error);
+	}
+
+	private handleMp3ExportFailed(event: Mp3ExportFailed) {
+		const error: AppError = {
+			id: ProblemEvent.Mp3ExportFailed,
+			message: `Couldn't export MP3: ${event.reason}`
+		};
 		this.errors.set(error.id, error);
 	}
 

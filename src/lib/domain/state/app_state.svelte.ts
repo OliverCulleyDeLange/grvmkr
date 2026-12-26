@@ -32,7 +32,8 @@ import {
 	maybeShowInfoForFirstTimeUseCase,
 	UiStore,
 	HelpEvent,
-	loadExampleFileUseCase
+	loadExampleFileUseCase,
+	exportMp3UseCase
 } from '$lib';
 import { moveInstrumentUpUseCase } from '../use_case/instrument/moveInstrumentUpUseCase';
 import { syncInstruments } from '../use_case/instrument/sync';
@@ -297,6 +298,9 @@ export class AppStateStore {
 					this.instrumentStore
 				);
 				break;
+			case ToolbarEvent.ExportMp3:
+				await this.exportMp3();
+				break;
 			case ToolbarEvent.LoadFile:
 				await loadFileUseCase(
 					this.onEvent.bind(this),
@@ -353,6 +357,7 @@ export class AppStateStore {
 			case ProblemEvent.DatabaseError:
 			case ProblemEvent.LoadedNonGrooveFile:
 			case ProblemEvent.LoadedInvalidGrooveFile:
+			case ProblemEvent.Mp3ExportFailed:
 				this.errorStore.addError(event);
 				break;
 			case ProblemEvent.DebugLog:
@@ -380,6 +385,21 @@ export class AppStateStore {
 			await this.instrumentStore.playHit(applied[0]);
 		}
 		this.updateCellTools();
+	}
+
+	private async exportMp3() {
+		if (this.uiStore.exportingMp3) return;
+		this.uiStore.exportingMp3 = true;
+		try {
+			await exportMp3UseCase(
+				this.onEvent.bind(this),
+				this.fileStore,
+				this.gridStore,
+				this.instrumentStore
+			);
+		} finally {
+			this.uiStore.exportingMp3 = false;
+		}
 	}
 
 	private onClearHits() {

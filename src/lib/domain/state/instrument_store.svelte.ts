@@ -42,6 +42,13 @@ export class InstrumentStore implements InstrumentRepositoryI {
 		return this.instruments.get(id) ?? null;
 	}
 
+	// False if muted, or silenced by another instrument's solo
+	isInstrumentAudible(id: InstrumentId): boolean {
+		const instrument = this.instruments.get(id);
+		if (instrument?.muted) return false;
+		return !this.instrumentSoloed || (instrument?.soloed ?? false);
+	}
+
 	async addDefaultInstrument(): Promise<void> {
 		await this.addInstrumentFromConfig(defaultInstrumentConfig);
 	}
@@ -78,8 +85,7 @@ export class InstrumentStore implements InstrumentRepositoryI {
 	async playHit(hit: InstrumentHit | undefined, delayMs = 0) {
 		if (hit) {
 			const instrument = this.instruments.get(hit.instrumentId);
-			if (instrument?.muted) return;
-			if (this.instrumentSoloed && !instrument?.soloed) return;
+			if (!this.isInstrumentAudible(hit.instrumentId)) return;
 
 			if (!this.audioManager.isHitInitialised(hit)) {
 				console.log("Hit not init'd", $state.snapshot(hit));
